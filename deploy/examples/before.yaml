@@ -1,0 +1,22 @@
+---
+# Example: Before KubePM — no security context set.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webapp-before
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: webapp
+  template:
+    metadata:
+      labels:
+        app: webapp
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.25
+          ports:
+            - containerPort: 80

@@ -1,0 +1,37 @@
+---
+# KubePM MutatingAdmissionWebhook registration.
+#
+# Prerequisites:
+#   1. Deploy the kubepm-webhook Deployment and Service (see webhook-deploy.yaml)
+#   2. Replace <CA_BUNDLE> with the base64-encoded CA certificate that signed
+#      the webhook TLS certificate.
+#
+# kubectl apply -f webhook.yaml
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingWebhookConfiguration
+metadata:
+  name: kubepm-webhook
+  labels:
+    app: kubepm
+webhooks:
+  - name: kubepm.security.k8s.io
+    admissionReviewVersions: ["v1"]
+    sideEffects: None
+    failurePolicy: Ignore  # Set to Fail for enforcement mode
+    matchPolicy: Equivalent
+    rules:
+      - operations: ["CREATE", "UPDATE"]
+        apiGroups: [""]
+        apiVersions: ["v1"]
+        resources: ["pods"]
+    clientConfig:
+      service:
+        name: kubepm-webhook
+        namespace: kubepm-system
+        path: /mutate
+        port: 443
+      caBundle: <CA_BUNDLE>
+    namespaceSelector:
+      matchExpressions:
+        - key: kubepm.io/skip
+          operator: DoesNotExist

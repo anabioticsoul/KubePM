@@ -1,0 +1,112 @@
+---
+# Namespace for KubePM system components.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kubepm-system
+  labels:
+    app: kubepm
+    kubepm.io/skip: "true"  # Prevent the webhook from modifying itself
+
+---
+# ServiceAccount for the webhook Deployment.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kubepm-webhook
+  namespace: kubepm-system
+  labels:
+    app: kubepm
+
+---
+# Deployment for the KubePM admission webhook server.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubepm-webhook
+  namespace: kubepm-system
+  labels:
+    app: kubepm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kubepm-webhook
+  template:
+    metadata:
+      labels:
+        app: kubepm-webhook
+    spec:
+      serviceAccountName: kubepm-webhook
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: webhook
+          image: kubepm:latest
+          command: ["kubepm-webhook"]
+          args:
+            - "--cert=/tls/tls.crt"
+            - "--key=/tls/tls.key"
+            - "--port=8443"
+          ports:
+            - containerPort: 8443
+              name: https
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: tls
+              mountPath: /tls
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          livenessProbe:
+            httpGet:
+              path: /mutate
+              port: 8443
+              scheme: HTTPS
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /mutate
+              port: 8443
+              scheme: HTTPS
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      volumes:
+        - name: tls
+          secret:
+            secretName: kubepm-webhook-tls
+
+---
+# Service exposing the webhook server to the Kubernetes API server.
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubepm-webhook
+  namespace: kubepm-system
+  labels:
+    app: kubepm
+spec:
+  selector:
+    app: kubepm-webhook
+  ports:
+    - name: https
+      port: 443
+      targetPort: 8443
+  type: ClusterIP
