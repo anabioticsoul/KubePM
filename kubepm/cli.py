@@ -109,7 +109,7 @@ def analyze(
     read_only_root: bool,
     run_as_non_root: bool,
 ) -> None:
-    """Analyse MANIFEST and show the proposed minimal SecurityContexts.
+    """Analyze MANIFEST and show the proposed minimal SecurityContexts.
 
     For each container, KubePM reports:
     \b
@@ -178,9 +178,11 @@ def minimize(
     read_only_root: bool,
     run_as_non_root: bool,
 ) -> None:
-    """Rewrite MANIFEST with minimal SecurityContexts and print the result.
+    """Rewrite MANIFEST with minimal SecurityContexts.
 
-    The output is a valid Kubernetes manifest that can be applied directly::
+    Prints the result to stdout, or writes to a file when ``--output`` is
+    specified.  The output is a valid Kubernetes manifest that can be applied
+    directly::
 
         kubepm minimize deployment.yaml | kubectl apply -f -
     """

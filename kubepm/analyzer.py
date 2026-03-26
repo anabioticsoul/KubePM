@@ -172,7 +172,7 @@ def analyze_container(
     read_only_root_filesystem: bool = True,
     run_as_non_root: bool = True,
 ) -> ContainerAnalysis:
-    """Analyse a single container dict and propose a minimal SecurityContext.
+    """Analyze a single container dict and propose a minimal SecurityContext.
 
     Args:
         container: Raw container dict from a Kubernetes manifest.
@@ -247,7 +247,7 @@ def analyze_manifest(
     read_only_root_filesystem: bool = True,
     run_as_non_root: bool = True,
 ) -> ManifestAnalysis:
-    """Analyse all containers in a manifest document.
+    """Analyze all containers in a manifest document.
 
     Args:
         doc: Parsed YAML/JSON dict for a single Kubernetes resource.
@@ -365,7 +365,7 @@ def load_manifests(path: Union[str, Path]) -> list[dict[str, Any]]:
 
 
 def dump_manifest(doc: dict[str, Any]) -> str:
-    """Serialise a manifest dict back to YAML string.
+    """Serialize a manifest dict back to YAML string.
 
     Args:
         doc: Manifest dict to serialise.
