@@ -1,0 +1,8 @@
+12345 bind(3, {sa_family=AF_INET, sin_port=htons(80), sin_addr=inet_addr("0.0.0.0")}, 16) = 0
+12345 socket(AF_INET, SOCK_STREAM, IPPROTO_TCP) = 3
+12345 open("/etc/nginx/nginx.conf", O_RDONLY) = 4
+12345 read(4, "...", 4096)   = 512
+12345 close(4)               = 0
+12345 chown("/tmp/test", 0, 0) = 0
+12345 mmap(NULL, 4096, ...)  = 0x7f0000000000
+12345 exit_group(0)          = ?

@@ -1,0 +1,51 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-app
+  namespace: production
+  labels:
+    app: nginx-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nginx-app
+  template:
+    metadata:
+      labels:
+        app: nginx-app
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.25
+          ports:
+            - containerPort: 80
+          # No securityContext at all — KubePM will propose one
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-with-context
+  namespace: staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app-with-context
+  template:
+    metadata:
+      labels:
+        app: app-with-context
+    spec:
+      containers:
+        - name: app
+          image: myapp:latest
+          securityContext:
+            privileged: true
+            allowPrivilegeEscalation: true
+            runAsUser: 0
+            capabilities:
+              add:
+                - NET_ADMIN
+                - SYS_ADMIN
